@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Генератор документов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800">
+  <main class="max-w-5xl mx-auto p-4 space-y-6">
+    <h1 class="text-2xl font-bold">Генератор документов</h1>
+
+    <p id="message" class="hidden rounded px-3 py-2 text-sm"></p>
+
+    <section class="bg-white rounded-lg shadow p-4 space-y-3">
+      <h2 class="font-semibold">1. Шаблон</h2>
+      <div class="flex flex-wrap gap-3 items-center">
+        <input id="template-file" type="file" accept=".docx" class="text-sm">
+        <button id="upload-btn" class="bg-blue-600 text-white rounded px-3 py-1.5 text-sm">Загрузить .docx</button>
+      </div>
+      <select id="template-select" class="border rounded px-2 py-1.5 w-full max-w-md">
+        <option value="">— выберите шаблон —</option>
+      </select>
+      <p class="text-xs text-slate-500">Плейсхолдеры в шаблоне пишутся так: <code>{{ client_name }}</code></p>
+    </section>
+
+    <section class="bg-white rounded-lg shadow p-4 space-y-3">
+      <h2 class="font-semibold">2. Клиент</h2>
+      <select id="client-select" class="border rounded px-2 py-1.5 w-full max-w-md">
+        <option value="">— без клиента —</option>
+      </select>
+      <details class="text-sm">
+        <summary class="cursor-pointer text-blue-700">Добавить нового клиента</summary>
+        <form id="client-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+          <input name="name" placeholder="Название *" required class="border rounded px-2 py-1.5">
+          <input name="inn" placeholder="ИНН" class="border rounded px-2 py-1.5">
+          <input name="kpp" placeholder="КПП" class="border rounded px-2 py-1.5">
+          <input name="address" placeholder="Адрес" class="border rounded px-2 py-1.5">
+          <input name="bank" placeholder="Банк" class="border rounded px-2 py-1.5">
+          <input name="bik" placeholder="БИК" class="border rounded px-2 py-1.5">
+          <input name="account" placeholder="Расчётный счёт" class="border rounded px-2 py-1.5">
+          <input name="email" placeholder="Email" class="border rounded px-2 py-1.5">
+          <input name="phone" placeholder="Телефон" class="border rounded px-2 py-1.5">
+          <button class="bg-slate-700 text-white rounded px-3 py-1.5 sm:col-span-2">Сохранить клиента</button>
+        </form>
+      </details>
+    </section>
+
+    <section class="bg-white rounded-lg shadow p-4 space-y-3">
+      <h2 class="font-semibold">3. Поля документа</h2>
+      <p id="fields-empty" class="text-sm text-slate-500">Выберите шаблон, чтобы увидеть поля.</p>
+      <form id="fields-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></form>
+      <button id="generate-btn" disabled class="bg-green-600 text-white rounded px-4 py-2 text-sm disabled:opacity-40">Сгенерировать документ</button>
+    </section>
+
+    <section class="bg-white rounded-lg shadow p-4 space-y-3">
+      <h2 class="font-semibold">Созданные документы</h2>
+      <table class="w-full text-sm">
+        <thead class="text-left text-slate-500">
+          <tr><th class="py-1">Файл</th><th>Шаблон</th><th>Клиент</th><th>Дата</th><th></th></tr>
+        </thead>
+        <tbody id="documents-body"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
