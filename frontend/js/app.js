@@ -68,6 +68,9 @@ function renderFields() {
   form.replaceChildren();
   $("fields-empty").classList.toggle("hidden", Boolean(template));
   $("generate-btn").disabled = !template;
+  $("delete-template-btn").disabled = !template;
+  $("delete-template-btn").title = template ? "" : "Сначала выберите шаблон";
+  hideDeleteConfirm();
   if (!template) return;
 
   for (const field of template.fields) {
@@ -116,6 +119,35 @@ $("upload-btn").addEventListener("click", async () => {
 });
 
 $("template-select").addEventListener("change", renderFields);
+
+function hideDeleteConfirm() {
+  $("delete-confirm").hidden = true;
+}
+
+$("delete-template-btn").addEventListener("click", () => {
+  const template = selectedTemplate();
+  if (!template) return;
+  $("delete-confirm-text").textContent =
+    `Удалить шаблон «${template.name}»? Созданные документы останутся.`;
+  $("delete-confirm").hidden = false;
+});
+
+$("delete-confirm-no").addEventListener("click", hideDeleteConfirm);
+
+$("delete-confirm-yes").addEventListener("click", async () => {
+  const template = selectedTemplate();
+  hideDeleteConfirm();
+  if (!template) return;
+  try {
+    await api(`/api/templates/${template.id}`, { method: "DELETE" });
+    await loadTemplates();
+    renderFields();
+    await loadDocuments();
+    showMessage(`Шаблон «${template.name}» удалён`);
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+});
 $("client-select").addEventListener("change", applyClient);
 
 $("client-form").addEventListener("submit", async (event) => {

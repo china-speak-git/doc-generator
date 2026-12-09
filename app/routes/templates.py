@@ -20,6 +20,17 @@ def _row_to_dict(row) -> dict:
     }
 
 
+def _unique_name(conn, base: str) -> str:
+    """Return base, or 'base (1)', 'base (2)', ... if the name is already taken."""
+    taken = {row["name"] for row in conn.execute("SELECT name FROM templates")}
+    if base not in taken:
+        return base
+    number = 1
+    while f"{base} ({number})" in taken:
+        number += 1
+    return f"{base} ({number})"
+
+
 @router.post("")
 async def upload_template(file: UploadFile = File(...)):
     original_name = file.filename or "template.docx"
@@ -37,9 +48,10 @@ async def upload_template(file: UploadFile = File(...)):
         raise HTTPException(400, f"Не удалось разобрать шаблон: {exc}") from exc
 
     with get_conn() as conn:
+        name = _unique_name(conn, Path(original_name).stem)
         cursor = conn.execute(
             "INSERT INTO templates (name, filename, fields) VALUES (?, ?, ?)",
-            (Path(original_name).stem, stored_name, json.dumps(fields)),
+            (name, stored_name, json.dumps(fields)),
         )
         row = conn.execute(
             "SELECT * FROM templates WHERE id = ?", (cursor.lastrowid,)
@@ -63,3 +75,16 @@ def get_template(template_id: int):
     if row is None:
         raise HTTPException(404, "Шаблон не найден")
     return _row_to_dict(row)
+
+
+@router.delete("/{template_id}")
+def delete_template(template_id: int):
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT filename FROM templates WHERE id = ?", (template_id,)
+        ).fetchone()
+        if row is None:
+            raise HTTPException(404, "Шаблон не найден")
+        conn.execute("DELETE FROM templates WHERE id = ?", (template_id,))
+    (TEMPLATES_DIR / row["filename"]).unlink(missing_ok=True)
+    return {"ok": True}
